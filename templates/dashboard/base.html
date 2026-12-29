@@ -1,0 +1,83 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | THE SALON</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="dashboard-body">
+  <aside class="dashboard-sidebar" id="dashboard-sidebar">
+    <a class="wordmark dashboard-wordmark" href="{% if dashboard_role == 'STAFF' %}{% url 'staff-dashboard' %}{% else %}{% url 'owner-dashboard' %}{% endif %}">
+      <span>THE</span><strong>SALON</strong>
+    </a>
+    <nav class="dashboard-nav" aria-label="{% if dashboard_role == 'STAFF' %}Staff{% else %}Owner{% endif %} navigation">
+      {% if dashboard_role == 'STAFF' %}
+        <a href="{% url 'staff-dashboard' %}">Dashboard</a>
+        <a href="{% url 'staff-appointments' %}">My Appointments</a>
+        <a href="{% url 'dashboard-notifications' %}">Notifications{% if unread_count %}<span>{{ unread_count }}</span>{% endif %}</a>
+        <a href="{% url 'dashboard-profile' %}">My Profile</a>
+        <a href="{% url 'dashboard-password' %}">Change Password</a>
+      {% else %}
+        <a href="{% url 'owner-dashboard' %}">Dashboard</a>
+        <a href="{% url 'owner-appointments' %}">Appointments</a>
+        <a href="{% url 'service-management' %}">Services</a>
+        <a href="{% url 'staff-management' %}">Staff</a>
+        <a href="{% url 'specialists-management' %}">Specialists</a>
+        <a href="{% url 'offers-combos' %}">Offers &amp; Combos</a>
+        <a href="{% url 'customer-management' %}">Customers</a>
+        <a href="{% url 'payments-management' %}">Payments</a>
+        <a href="{% url 'dashboard-notifications' %}">Notifications{% if unread_count %}<span>{{ unread_count }}</span>{% endif %}</a>
+        <a href="{% url 'enquiries-management' %}">Contact Enquiries</a>
+        <a href="{% url 'salon-settings' %}">Salon Settings</a>
+        <a href="{% url 'dashboard-profile' %}">My Profile</a>
+        <a href="{% url 'dashboard-password' %}">Change Password</a>
+      {% endif %}
+    </nav>
+    <div class="dashboard-sidebar-bottom">
+      <form method="post" action="{% url 'account-sign-out' %}">{% csrf_token %}<button type="submit">Sign Out</button></form>
+      <div class="dashboard-profile-mini">
+        {% if staff_profile.profile_image %}
+          <img src="{{ staff_profile.profile_image.url }}" alt="">
+        {% else %}
+          <span>{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+        {% endif %}
+        <div><strong>{{ staff_profile.full_name|default:request.user.get_full_name|default:request.user.username }}</strong><small>{{ dashboard_role|title }}</small></div>
+      </div>
+    </div>
+  </aside>
+  <div class="dashboard-shell">
+    <header class="dashboard-header">
+      <button class="dashboard-menu" type="button" aria-controls="dashboard-sidebar" aria-expanded="false">Menu</button>
+      <div>
+        <p class="dashboard-kicker">{% now "l, d M Y" %}</p>
+        <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        <p class="dashboard-welcome">Welcome, {{ request.user.first_name|default:request.user.username }}</p>
+      </div>
+      <div class="dashboard-header-actions">
+        <a class="dashboard-bell" href="{% url 'dashboard-notifications' %}" aria-label="Notifications">Bell{% if unread_count %}<span>{{ unread_count }}</span>{% endif %}</a>
+        <a class="dashboard-profile-link" href="{% url 'dashboard-profile' %}" aria-label="My profile">
+          {% if staff_profile.profile_image %}<img src="{{ staff_profile.profile_image.url }}" alt="">{% else %}<span>{{ request.user.username|first|upper }}</span>{% endif %}
+        </a>
+      </div>
+    </header>
+    {% if messages %}
+      <section class="dashboard-messages" aria-live="polite">
+        {% for message in messages %}<p class="dashboard-message dashboard-message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+      </section>
+    {% endif %}
+    <main class="dashboard-main" id="main">{% block content %}{% endblock %}</main>
+  </div>
+  <script>
+    const dashboardMenu = document.querySelector(".dashboard-menu");
+    const dashboardSidebar = document.querySelector(".dashboard-sidebar");
+    if (dashboardMenu && dashboardSidebar) {
+      dashboardMenu.addEventListener("click", () => {
+        const open = dashboardSidebar.classList.toggle("is-open");
+        dashboardMenu.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Resend email verification{% endblock %}
+{% block content %}
+<section class="narrow-page section-wrap"><p class="eyebrow">WE CAN HELP</p><h1>Get a fresh <em>link.</em></h1><p>Enter the email address used for your account. We'll send a link if it needs verification.</p><form class="form-panel" method="post">{% csrf_token %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<button class="button button-dark" type="submit">Send verification link</button></form></section>
+{% endblock %}

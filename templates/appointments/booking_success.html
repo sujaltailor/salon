@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Booking request sent{% endblock %}
+{% block content %}
+<section class="success-page section-wrap"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">WE'VE GOT IT</p><h1>Your moment is <em>in motion.</em></h1><p class="page-intro">Your appointment request has been sent to THE SALON. We'll let you know as soon as it's confirmed.</p><div class="success-card"><span>BOOKING REFERENCE</span><strong>{{ appointment.booking_id }}</strong><span>{{ appointment.appointment_date|date:"l, j F Y" }}</span><span>₹{{ appointment.total_amount }}</span></div><a class="button button-dark" href="{% url 'appointment-list-own-page' %}">See my appointments <span aria-hidden="true">↗</span></a><a class="quiet-link" href="{% url 'home' %}">Back to home</a></section>
+{% endblock %}

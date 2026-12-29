@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Appointment Details{% endblock %}
+{% block nav_appointments %}is-active{% endblock %}
+{% block page_title %}Appointment Details{% endblock %}
+{% block content %}
+<section class="dashboard-detail-grid">
+  <article class="dashboard-panel">
+    <p class="dashboard-kicker">Booking {{ appointment.booking_id }}</p>
+    <h2>{{ appointment.customer.get_full_name|default:appointment.customer.username }}</h2>
+    <dl class="dashboard-details">
+      <div><dt>Customer phone</dt><dd>{{ appointment.customer.mobile_number|default:'Not provided' }}</dd></div>
+      <div><dt>Email</dt><dd>{{ appointment.customer.email }}</dd></div>
+      <div><dt>Appointment date</dt><dd>{{ appointment.appointment_date }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status-pill status-{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span></dd></div>
+    </dl>
+  </article>
+  <article class="dashboard-panel">
+    <h2>Selected services</h2>
+    {% for item in appointment.appointment_services.all %}
+      <div class="dashboard-service-row">
+        <div><strong>{{ item.service_name_snapshot }}</strong><small>{{ item.assigned_staff|default:'Unassigned' }}</small></div>
+        <div><span>{{ item.scheduled_start|time:"g:i A" }}–{{ item.scheduled_end|time:"g:i A" }}</span><strong>₹{{ item.price_snapshot }}</strong></div>
+      </div>
+    {% endfor %}
+  </article>
+  <article class="dashboard-panel">
+    <h2>Price & payment</h2>
+    <div class="dashboard-total"><span>Total</span><strong>₹{{ appointment.total_amount }}</strong></div>
+    {% for payment in appointment.payments.all %}
+      <dl class="dashboard-details">
+        <div><dt>Method</dt><dd>{{ payment.get_method_display }}</dd></div>
+        <div><dt>Status</dt><dd>{{ payment.get_status_display }}</dd></div>
+        {% if payment.upi_transaction_reference %}<div><dt>UPI reference</dt><dd>{{ payment.upi_transaction_reference }}</dd></div>{% endif %}
+        <div><dt>Verified by</dt><dd>{{ payment.verified_by|default:'Pending verification' }}</dd></div>
+        {% if payment.verified_at %}<div><dt>Verified at</dt><dd>{{ payment.verified_at }}</dd></div>{% endif %}
+      </dl>
+    {% empty %}<p class="dashboard-empty">No payment record submitted.</p>{% endfor %}
+  </article>
+  <article class="dashboard-panel">
+    <h2>Status history</h2>
+    <ol class="dashboard-history">
+      {% for history in appointment.status_history.all %}
+        <li><strong>{{ history.get_status_display }}</strong><span>{{ history.created_at }}{% if history.changed_by %} · {{ history.changed_by }}{% endif %}</span>{% if history.reason %}<p>{{ history.reason }}</p>{% endif %}</li>
+      {% empty %}<li>No status changes.</li>{% endfor %}
+    </ol>
+  </article>
+</section>
+{% if appointment.rejection_reason %}<aside class="dashboard-alert"><strong>Rejection reason</strong><p>{{ appointment.rejection_reason }}</p></aside>{% endif %}
+{% if appointment.cancellation_reason %}<aside class="dashboard-alert"><strong>Cancellation reason</strong><p>{{ appointment.cancellation_reason }}</p></aside>{% endif %}
+{% endblock %}

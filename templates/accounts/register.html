@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Create your account{% endblock %}
+{% block content %}
+<section class="auth-layout section-wrap"><div class="auth-aside"><p class="eyebrow">A PLACE FOR YOU</p><h1>Let's make<br><em>time for you.</em></h1><p>Create your customer account to keep your appointments and salon details together.</p><div class="auth-aside-note">YOUR NEXT GOOD MOMENT IS CLOSER THAN YOU THINK.</div></div><div class="form-panel auth-panel"><p class="eyebrow">JOIN THE SALON</p><h2>Create an account.</h2><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<p class="form-alert">{{ error }}</p>{% endfor %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<button class="button button-dark button-wide" type="submit">Create account <span aria-hidden="true">↗</span></button></form><p class="form-footnote">Already have an account? <a href="{% url 'account-sign-in' %}">Sign in</a></p></div></section>
+{% endblock %}

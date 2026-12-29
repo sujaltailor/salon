@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Review your booking{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap"><div class="section-kicker"><span>03</span><span>ALMOST YOURS</span></div><p class="eyebrow">A LAST LOOK</p><h1>Let's make it <em>official.</em></h1><p class="page-intro">Check your services, schedule and total before sending your request.</p></section>
+<section class="review-layout section-wrap">
+  <div class="review-main"><p class="eyebrow">{{ booking_date|date:"l, j F Y" }}</p><h2>{{ selected_option.start|date:"g:i A" }} – {{ selected_option.end|date:"g:i A" }}</h2>
+    <div class="review-services">{% for item in selected_option.services %}<div class="review-service"><span class="review-count">0{{ forloop.counter }}</span><div><h3>{{ item.service_name }}</h3><p>With {{ item.staff_name }} · {{ item.start|date:"g:i A" }}–{{ item.end|date:"g:i A" }}</p></div></div>{% endfor %}</div>
+    <a class="underlink" href="{% url 'booking-preferences' %}">Choose a different time</a>
+  </div>
+  <aside class="cart-summary review-summary"><p class="eyebrow">BOOKING SUMMARY</p>{% if cart_combo %}<div class="summary-row"><span>{{ cart_combo.name }}</span><strong>₹{{ cart_combo.combo_price }}</strong></div>{% else %}{% for service in cart_services %}<div class="summary-row"><span>{{ service.name }}</span><strong>₹{{ service.price }}</strong></div>{% endfor %}{% endif %}
+    {% if offer %}<p class="offer-applied">Offer applied: {{ offer.name }}</p>{% endif %}<div class="summary-row summary-total"><span>Total</span><strong>₹{{ booking_total }}</strong></div>
+    <form method="post" action="{% url 'booking-review' %}">{% csrf_token %}<input type="hidden" name="confirm" value="1">{% if offer %}<input type="hidden" name="offer_id" value="{{ offer.pk }}">{% endif %}<button class="button button-dark button-wide" type="submit">Request this appointment <span aria-hidden="true">↗</span></button></form><p class="tiny-note">Your booking is a request until THE SALON confirms it.</p>
+  </aside>
+</section>
+{% endblock %}

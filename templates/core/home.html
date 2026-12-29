@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}A moment, just for you{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">YOUR EVERYDAY, ELEVATED</p>
+    <h1>Come as you are.<br><em>Leave feeling like you.</em></h1>
+    <p class="hero-intro">Considered care, familiar faces, and a little room in your day to feel your best.</p>
+    <div class="hero-actions"><a class="button button-dark" href="{% url 'services' %}">Explore services <span aria-hidden="true">↗</span></a><a class="quiet-link" href="#about">A little about us <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-caption"><span class="caption-line"></span><span>GOOD HAIR. GOOD SKIN. GOOD ENERGY.</span></div>
+  </div>
+  <div class="hero-art" role="img" aria-label="Abstract illustration of a calm salon ritual">
+    <img src="{% static 'images/salon-hero.svg' %}" alt="">
+    <span class="art-caption">THE ART OF FEELING GOOD — ALWAYS IN SEASON</span>
+  </div>
+  <span class="hero-index">01 / 03</span>
+</section>
+<section class="intro-section section-wrap" id="about">
+  <div class="section-kicker"><span>01</span><span>OUR APPROACH</span></div>
+  <div class="intro-copy"><p class="eyebrow">A SALON THAT FEELS LIKE YOURS</p><h2>Beauty is personal.<br><em>Your time should be, too.</em></h2></div>
+  <p class="intro-note">We believe the best appointments start with listening. Our specialists bring care, craft and a light touch to every visit, so you can settle in and leave feeling a little more like yourself.</p>
+</section>
+<section class="category-section">
+  <div class="section-heading section-wrap"><div><p class="eyebrow">FIND YOUR RITUAL</p><h2>Made for <em>you.</em></h2></div><a class="underlink" href="{% url 'services' %}">View all services <span aria-hidden="true">↗</span></a></div>
+  <div class="category-grid">
+    {% for category in category_cards %}
+      <a class="category-card" href="{% url 'services' %}?category={{ category.value }}">
+        <img src="{% static category.image %}" alt="" loading="lazy">
+        <span class="category-number">0{{ forloop.counter }}</span><span class="category-title">{{ category.label }}</span><span class="category-arrow" aria-hidden="true">↗</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+<section class="featured-section section-wrap">
+  <div class="section-heading"><div><p class="eyebrow">A FEW FAVOURITES</p><h2>Little things, <em>big difference.</em></h2></div><a class="underlink" href="{% url 'services' %}">Discover the menu <span aria-hidden="true">↗</span></a></div>
+  {% if featured_services %}
+    <div class="service-grid">
+      {% for service in featured_services %}
+        <article class="service-card">
+          {% if service.image %}<img class="service-image" src="{{ service.image.url }}" alt="" loading="lazy">{% else %}<img class="service-image" src="{% static 'images/category-unisex.svg' %}" alt="" loading="lazy">{% endif %}
+          <div class="service-meta"><span>{{ service.get_category_display }}</span><span>{{ service.duration_minutes }} MIN</span></div>
+          <h3>{{ service.name }}</h3><p>{{ service.description|default:"A considered service, tailored to you."|truncatewords:18 }}</p>
+          <div class="service-price-row"><span>₹{{ service.price }}</span>
+            <form method="post" action="{% url 'booking-cart-add-service' service.pk %}">{% csrf_token %}<button class="underlink" type="submit">Add to selection <span aria-hidden="true">+</span></button></form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}<p class="empty-note">Our service menu is being thoughtfully updated. Please check back soon.</p>{% endif %}
+</section>
+<section class="quote-band">
+  <p class="eyebrow">A NOTE TO YOURSELF</p><blockquote>“Taking care of yourself is not a luxury. It is the way you show up for everything else.”</blockquote><span>— YOUR FRIEND AT THE SALON</span>
+</section>
+<section class="contact-section section-wrap" id="contact">
+  <div class="contact-intro"><p class="eyebrow">WE'RE HERE FOR YOU</p><h2>Let's talk<br><em>about it.</em></h2><p>Questions, a special request, or just want to say hello? Leave us a note and we'll be in touch.</p>
+    {% if salon_settings.contact_phone %}<a class="contact-detail" href="tel:{{ salon_settings.contact_phone }}">{{ salon_settings.contact_phone }}</a>{% endif %}
+    {% if salon_settings.contact_email %}<a class="contact-detail" href="mailto:{{ salon_settings.contact_email }}">{{ salon_settings.contact_email }}</a>{% endif %}
+  </div>
+  <form class="form-panel contact-form" method="post" action="{% url 'home' %}#contact">
+    {% csrf_token %}
+    {% for field in contact_form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    <button class="button button-dark" type="submit">Send your note <span aria-hidden="true">↗</span></button>
+  </form>
+</section>
+{% endblock %}

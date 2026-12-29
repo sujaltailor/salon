@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap"><div class="section-kicker"><span>04</span><span>YOUR VISITS</span></div><p class="eyebrow">ALL THE LITTLE DETAILS</p><h1>My <em>appointments.</em></h1><p class="page-intro">Your plans, payment details and updates, all together.</p></section>
+<section class="appointments-section section-wrap">
+  <nav class="status-tabs" aria-label="Filter appointments"><a class="{% if not selected_status %}is-selected{% endif %}" href="{% url 'appointment-list-own-page' %}">All</a>{% for value,label in status_choices %}<a class="{% if selected_status == value %}is-selected{% endif %}" href="{% url 'appointment-list-own-page' %}?status={{ value }}">{{ label }}</a>{% endfor %}</nav>
+  {% if appointments %}
+    <div class="appointment-list">
+      {% for appointment in appointments %}
+        <article class="appointment-card">
+          <div class="appointment-heading"><div><p class="eyebrow">VISIT · {{ appointment.appointment_date|date:"j F Y" }}</p><h2>{{ appointment.appointment_date|date:"l" }}</h2></div><span class="status-pill status-{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span></div>
+          <div class="appointment-quick"><span>{{ appointment.appointment_services.count }} service{{ appointment.appointment_services.count|pluralize }}</span><span>₹{{ appointment.total_amount }}</span><span>{{ appointment.booking_id }}</span></div>
+          <details class="appointment-details"><summary>View visit details <span aria-hidden="true">＋</span></summary>
+            <div class="appointment-detail-grid">
+              <section><p class="eyebrow">YOUR SERVICES</p>{% for item in appointment.appointment_services.all %}<div class="detail-service"><h3>{{ item.service_name_snapshot }}</h3><p>{{ item.scheduled_start|date:"g:i A" }}–{{ item.scheduled_end|date:"g:i A" }} · {{ item.duration_minutes_snapshot }} min</p><p>Specialist: {{ item.staff_name_snapshot|default:"To be confirmed" }}</p><p>₹{{ item.price_snapshot }}</p></div>{% endfor %}</section>
+              <section><p class="eyebrow">STATUS HISTORY</p><ol class="history-list">{% for event in appointment.status_history.all %}<li><strong>{{ event.get_status_display }}</strong><time>{{ event.created_at|date:"j M Y, g:i A" }}</time>{% if event.reason %}<p>{{ event.reason }}</p>{% endif %}</li>{% empty %}<li>Status history is not available for this visit.</li>{% endfor %}</ol>{% if appointment.rejection_reason %}<p class="detail-note">Reason: {{ appointment.rejection_reason }}</p>{% endif %}{% if appointment.cancellation_reason %}<p class="detail-note">Cancellation note: {{ appointment.cancellation_reason }}</p>{% endif %}</section>
+            </div>
+            <section class="payment-section"><p class="eyebrow">PAYMENT</p>
+              {% if appointment.payments.all %}
+                {% for payment in appointment.payments.all %}<div class="payment-record"><strong>{{ payment.get_status_display }} · ₹{{ payment.amount }}</strong><span>{{ payment.get_method_display }} · {{ payment.created_at|date:"j M Y, g:i A" }}</span>{% if payment.upi_transaction_reference %}<span>UPI reference: {{ payment.upi_transaction_reference }}</span>{% endif %}{% if payment.verified_at %}<span>Verified {{ payment.verified_at|date:"j M Y, g:i A" }}</span>{% endif %}{% if payment.payment_proof %}<a href="{{ payment.payment_proof.url }}" target="_blank" rel="noopener noreferrer">View submitted proof</a>{% endif %}</div>{% endfor %}
+              {% elif appointment.status == "CONFIRMED" or appointment.status == "IN_PROGRESS" or appointment.status == "COMPLETED" %}
+                {% if salon_settings.payment_qr_image %}<div class="upi-details"><img src="{{ salon_settings.payment_qr_image.url }}" alt="THE SALON UPI payment QR code"><p>Scan to pay by UPI, then enter the transaction reference below. Payment details are reviewed by THE SALON.</p></div>{% endif %}
+                <form class="payment-form" method="post" enctype="multipart/form-data" action="{% url 'appointment-payment-page' appointment.pk %}">{% csrf_token %}<div class="form-field"><label for="payment-method-{{ appointment.pk }}">Payment method</label><select id="payment-method-{{ appointment.pk }}" name="method" required>{% for value,label in payment_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div><div class="form-field"><label for="payment-utr-{{ appointment.pk }}">UPI transaction reference</label><input id="payment-utr-{{ appointment.pk }}" name="upi_transaction_reference" maxlength="100"></div><div class="form-field"><label for="payment-proof-{{ appointment.pk }}">Payment proof (optional)</label><input id="payment-proof-{{ appointment.pk }}" type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp"></div><button class="button button-dark" type="submit">Submit payment details <span aria-hidden="true">↗</span></button></form>
+              {% else %}<p class="detail-note">Payment details can be submitted after your appointment is confirmed.</p>{% endif %}
+            </section>
+            {% if appointment.customer_can_cancel %}<form class="cancel-form" method="post" action="{% url 'appointment-cancel-page' appointment.pk %}">{% csrf_token %}<label for="cancel-reason-{{ appointment.pk }}">Cancellation note (optional)</label><input id="cancel-reason-{{ appointment.pk }}" name="reason" type="text" maxlength="1000"><button class="text-button" type="submit">Cancel this appointment</button><span class="tiny-note">Available until two hours before your first service.</span></form>{% endif %}
+          </details>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}<div class="empty-state"><p class="eyebrow">NOTHING PLANNED JUST YET</p><h2>Your next little reset is waiting.</h2><a class="button button-dark" href="{% url 'services' %}">Explore services</a></div>{% endif %}
+</section>
+{% endblock %}

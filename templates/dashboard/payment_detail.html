@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Payment Details{% endblock %}
+{% block nav_payments %}is-active{% endblock %}
+{% block page_title %}Payment Details{% endblock %}
+{% block content %}
+<section class="dashboard-detail-grid"><article class="dashboard-panel"><h2>Payment {{ payment.pk }}</h2><dl class="dashboard-details"><div><dt>Booking ID</dt><dd>{{ payment.appointment.booking_id }}</dd></div><div><dt>Customer</dt><dd>{{ payment.appointment.customer.get_full_name|default:payment.appointment.customer.username }}</dd></div><div><dt>Amount</dt><dd>₹{{ payment.amount }}</dd></div><div><dt>Method</dt><dd>{{ payment.get_method_display }}</dd></div><div><dt>Status</dt><dd>{{ payment.get_status_display }}</dd></div>{% if payment.upi_transaction_reference %}<div><dt>UPI reference</dt><dd>{{ payment.upi_transaction_reference }}</dd></div>{% endif %}<div><dt>Verified by</dt><dd>{{ payment.verified_by|default:'Not verified' }}</dd></div><div><dt>Verified at</dt><dd>{{ payment.verified_at|default:'—' }}</dd></div></dl>{% if payment.payment_proof %}<img class="dashboard-payment-proof" src="{{ payment.payment_proof.url }}" alt="Payment proof">{% endif %}</article></section>
+{% endblock %}

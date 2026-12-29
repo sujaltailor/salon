@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1040" role="img">
+  <rect width="920" height="1040" fill="#d9b8a8"/>
+  <circle cx="716" cy="206" r="155" fill="#eee3d7"/>
+  <path d="M92 892c94-201 215-306 364-316 194-13 333 108 407 364H92z" fill="#454b40"/>
+  <path d="M281 388c10-169 106-253 222-246 130 8 210 113 195 278l-19 218-351-13z" fill="#232722"/>
+  <path d="M344 432c7-124 59-193 152-196 96-3 156 82 149 199l-7 125c-5 104-78 179-160 177-94-3-151-91-145-205z" fill="#b8785d"/>
+  <path d="M342 430c10-149 54-254 158-267 104-13 176 77 191 183-54-12-84-50-109-101-32 75-111 129-240 185z" fill="#242824"/>
+  <path d="M425 501c19-14 40-16 58-5m57-2c17-12 36-12 52-3" fill="none" stroke="#26231f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M470 591c33 24 68 25 99 4" fill="none" stroke="#703f38" stroke-width="7" stroke-linecap="round"/>
+  <path d="M398 737c61 45 150 56 226 13l37 189H344z" fill="#c68e73"/>
+  <path d="M220 750c57 30 92 87 101 164m444-112c-52 29-78 83-90 161" fill="none" stroke="#e9c2a9" stroke-width="18" stroke-linecap="round"/>
+  <path d="M704 486c84 8 119 51 130 118-54 15-105 9-151-15" fill="#d9b8a8"/>
+  <path d="M65 214h195M65 236h111" stroke="#f8f2e9" stroke-width="3" opacity=".8"/>
+  <text x="66" y="188" fill="#f8f2e9" font-family="Arial,sans-serif" font-size="16" letter-spacing="5">YOUR TIME, YOUR WAY</text>
+</svg>

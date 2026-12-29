@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Contact Enquiries{% endblock %}
+{% block nav_enquiries %}is-active{% endblock %}
+{% block page_title %}Contact Enquiries{% endblock %}
+{% block content %}
+<section class="dashboard-panel"><form method="get" class="dashboard-filters"><input type="search" name="search" value="{{ request.GET.search }}" placeholder="Name, email or phone"><select name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button type="submit">Apply</button></form>
+<div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Message</th><th>Submitted</th><th>Status</th></tr></thead><tbody>{% for enquiry in records %}<tr><td data-label="Customer">{{ enquiry.customer_name }}</td><td data-label="Email">{{ enquiry.email }}</td><td data-label="Phone">{{ enquiry.phone }}</td><td data-label="Message">{{ enquiry.message|truncatewords:20 }}</td><td data-label="Submitted">{{ enquiry.created_at }}</td><td data-label="Status"><form method="post">{% csrf_token %}<input type="hidden" name="enquiry_id" value="{{ enquiry.pk }}"><select name="status">{% for value,label in statuses %}<option value="{{ value }}" {% if enquiry.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button type="submit">Update</button></form></td></tr>{% empty %}<tr><td colspan="6" class="dashboard-empty">No enquiries found.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Services & packages{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap"><div class="section-kicker"><span>02</span><span>THE MENU</span></div><p class="eyebrow">A LITTLE TIME FOR YOURSELF</p><h1>Find your <em>feel-good.</em></h1><p class="page-intro">A thoughtful menu of services, made to fit you and the moment you're in.</p></section>
+<section class="service-browser section-wrap">
+  <form class="search-form" method="get" action="{% url 'services' %}"><label class="sr-only" for="service-search">Search services</label><input id="service-search" type="search" name="q" value="{{ query }}" placeholder="Search a service">{% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}<button class="button button-dark" type="submit">Search</button></form>
+  <div class="filter-row" aria-label="Filter by category"><a class="filter-chip {% if not selected_category %}is-selected{% endif %}" href="{% url 'services' %}">All services</a>{% for category in category_cards %}<a class="filter-chip {% if selected_category == category.value %}is-selected{% endif %}" href="{% url 'services' %}?category={{ category.value }}">{{ category.label }}</a>{% endfor %}</div>
+  {% if services %}
+    <div class="service-grid service-list">
+      {% for service in services %}
+        <article class="service-card">
+          {% if service.image %}<img class="service-image" src="{{ service.image.url }}" alt="" loading="lazy">{% else %}<img class="service-image" src="{% static 'images/category-unisex.svg' %}" alt="" loading="lazy">{% endif %}
+          <div class="service-meta"><span>{{ service.get_category_display }}</span><span>{{ service.duration_minutes }} MIN</span></div>
+          <h2>{{ service.name }}</h2><p>{{ service.description|default:"A considered service, tailored to you." }}</p>
+          <div class="service-price-row"><span>₹{{ service.price }}</span><form method="post" action="{% url 'booking-cart-add-service' service.pk %}">{% csrf_token %}<button class="underlink" type="submit">Add to selection <span aria-hidden="true">+</span></button></form></div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}<p class="empty-note">No services match that search. Try another name or category.</p>{% endif %}
+</section>
+{% if combos %}
+<section class="packages-section"><div class="section-wrap"><div class="section-heading"><div><p class="eyebrow">THE GOOD TOGETHER EDIT</p><h2>Made to go <em>together.</em></h2></div></div><div class="package-grid">
+  {% for combo in combos %}<article class="package-card"><p class="eyebrow">THE SALON EDIT</p><h3>{{ combo.name }}</h3><p>{{ combo.description }}</p><ul>{% for service in combo.services.all %}{% if service.is_active %}<li>{{ service.name }} <span>₹{{ service.price }}</span></li>{% endif %}{% endfor %}</ul><div class="package-price"><span>THE EDIT</span><strong>₹{{ combo.combo_price }}</strong></div><p class="savings-note">Individual services total ₹{{ combo.current_service_total }}{% if combo.savings_amount %} · Save ₹{{ combo.savings_amount }}{% endif %}</p><form method="post" action="{% url 'booking-cart-add-combo' combo.pk %}">{% csrf_token %}<button class="button button-dark" type="submit">Choose this package <span aria-hidden="true">↗</span></button></form></article>{% endfor %}
+</div></div></section>
+{% endif %}
+{% if offers %}<section class="offer-strip section-wrap"><p class="eyebrow">A LITTLE EXTRA</p>{% for offer in offers %}<div class="offer-row"><div><h3>{{ offer.name }}</h3><p>{{ offer.description }}</p></div><span>{% if offer.discount_type == "PERCENTAGE" %}{{ offer.discount_value }}%{% else %}₹{{ offer.discount_value }}{% endif %} OFF</span></div>{% endfor %}</section>{% endif %}
+{% endblock %}

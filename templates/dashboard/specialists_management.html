@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Specialists Management{% endblock %}
+{% block nav_specialists %}is-active{% endblock %}
+{% block page_title %}Specialists Management{% endblock %}
+{% block content %}
+<section class="dashboard-stats">{% for stat in stats %}<article class="dashboard-stat"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></article>{% endfor %}</section>
+<section class="dashboard-panel">
+<form method="get" class="dashboard-filters"><input type="search" name="search" value="{{ request.GET.search }}" placeholder="Search staff name"><select name="specialty"><option value="">All specialties</option>{% for specialty in specialties %}<option value="{{ specialty.pk }}" {% if request.GET.specialty == specialty.pk|stringformat:'s' %}selected{% endif %}>{{ specialty.name }}</option>{% endfor %}</select><select name="status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="submit">Apply</button></form>
+<div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Staff Name</th><th>Assigned Specialties</th><th>Services Count</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for profile in records %}<tr><td data-label="Staff Name">{{ profile.full_name|default:profile.user.username }}</td><td data-label="Assigned Specialties">{% for assignment in profile.staff_specialties.all %}{{ assignment.specialty.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</td><td data-label="Services Count">{% with count=profile.staff_specialties.all|length %}{{ count }}{% endwith %}</td><td data-label="Status"><span class="status-pill {% if profile.is_active %}paid{% else %}unpaid{% endif %}">{% if profile.is_active %}Active{% else %}Inactive{% endif %}</span></td><td data-label="Actions"><form method="post" class="dashboard-inline-form">{% csrf_token %}<input type="hidden" name="staff_id" value="{{ profile.pk }}"><select name="specialty_ids" multiple>{% for specialty in specialties %}<option value="{{ specialty.pk }}" {% if specialty in profile.staff_specialties.specialty %}selected{% endif %}>{{ specialty.name }}</option>{% endfor %}</select><button type="submit">Update specialties</button></form></td></tr>{% empty %}<tr><td colspan="5" class="dashboard-empty">No specialists found.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Customer Details{% endblock %}
+{% block nav_customers %}is-active{% endblock %}
+{% block page_title %}Customer Details{% endblock %}
+{% block content %}
+<section class="dashboard-detail-grid"><article class="dashboard-panel"><h2>{{ customer.get_full_name|default:customer.username }}</h2><p>{{ customer.email }}</p><p>{{ customer.mobile_number|default:'No phone number' }}</p><dl class="dashboard-details"><div><dt>Total bookings</dt><dd>{{ total_bookings }}</dd></div><div><dt>Total spent</dt><dd>₹{{ total_spent }}</dd></div></dl></article>
+<article class="dashboard-panel"><h2>Appointment history</h2>{% for appointment in appointments %}<div class="dashboard-service-row"><div><strong>{{ appointment.booking_id }}</strong><small>{{ appointment.appointment_date }}</small></div><span class="status-pill status-{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span></div>{% empty %}<p class="dashboard-empty">No appointments.</p>{% endfor %}</article></section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Choose your appointment time{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap"><div class="section-kicker"><span>02</span><span>YOUR VISIT</span></div><p class="eyebrow">MAKE IT YOURS</p><h1>Find your <em>moment.</em></h1><p class="page-intro">Choose a date and, if you have a preference, tell us who you'd like to see.</p></section>
+<section class="booking-layout section-wrap">
+  <div class="form-panel booking-form-panel">
+    <form method="post" action="{% url 'booking-find-times' %}" novalidate>{% csrf_token %}
+      {% for error in form.non_field_errors %}<p class="form-alert">{{ error }}</p>{% endfor %}
+      {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<span class="field-help">{{ field.help_text }}</span>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+      <button class="button button-dark" type="submit">Show available times <span aria-hidden="true">↗</span></button>
+    </form>
+  </div>
+  <aside class="booking-aside"><p class="eyebrow">IN YOUR SELECTION</p>{% if cart_combo %}<h2>{{ cart_combo.name }}</h2>{% else %}<ul class="clean-list">{% for service in cart_services %}<li>{{ service.name }} <span>{{ service.duration_minutes }} min</span></li>{% endfor %}</ul>{% endif %}<a class="underlink" href="{% url 'booking-cart' %}">Back to your selection</a></aside>
+</section>
+{% if schedule_options %}
+<section class="time-options section-wrap"><div class="section-heading"><div><p class="eyebrow">GOOD TIMES AHEAD</p><h2>Choose a time <em>that works.</em></h2></div><span class="time-date">{{ booking_date|date:"l, j F Y" }}</span></div>
+  <form method="post" action="{% url 'booking-review' %}">{% csrf_token %}
+    <div class="slot-grid">
+      {% for option in schedule_options %}
+        <label class="slot-card"><input type="radio" name="option_index" value="{{ forloop.counter0 }}" {% if forloop.first %}checked{% endif %} required><span class="slot-check"></span><span class="slot-time">{{ option.start|date:"g:i A" }}</span><span class="slot-services">{% for item in option.services %}{{ item.service_name }}{% if not forloop.last %} · {% endif %}{% endfor %}</span><span class="slot-detail">With {% for item in option.services %}{{ item.staff_name }}{% if not forloop.last %} &amp; {% endif %}{% endfor %}</span>{% if option.waiting_minutes %}<span class="slot-detail">{{ option.waiting_minutes }} min between services</span>{% endif %}</label>
+      {% endfor %}
+    </div>
+    {% if offers %}<div class="form-field offer-select"><label for="id_offer_id">Add an available offer (optional)</label><select id="id_offer_id" name="offer_id"><option value="">No offer</option>{% for offer in offers %}<option value="{{ offer.pk }}">{{ offer.name }} — {% if offer.discount_type == "PERCENTAGE" %}{{ offer.discount_value }}% off{% else %}₹{{ offer.discount_value }} off{% endif %}</option>{% endfor %}</select></div>{% endif %}
+    <button class="button button-dark" type="submit">Review this time <span aria-hidden="true">↗</span></button>
+  </form>
+</section>
+{% elif booking_date %}
+<section class="section-wrap"><p class="empty-note">We couldn't find an available time for this selection on {{ booking_date|date:"j F Y" }}. Try another date or remove a specialist preference.</p></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Your booking selection{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap"><div class="section-kicker"><span>01</span><span>YOUR SELECTION</span></div><p class="eyebrow">A GOOD CHOICE</p><h1>Your time, <em>your way.</em></h1><p class="page-intro">Review your services before choosing a date and a specialist.</p></section>
+<section class="cart-layout section-wrap">
+  <div class="cart-items">
+    {% if cart_error %}<p class="empty-note">{{ cart_error }}</p><a class="button button-outline" href="{% url 'services' %}">Explore services</a>
+    {% elif cart_combo %}
+      <article class="cart-item"><div><p class="eyebrow">THE SALON EDIT</p><h2>{{ cart_combo.name }}</h2><p>{{ cart_combo.description }}</p><ul>{% for service in cart_services %}<li>{{ service.name }} <span>{{ service.duration_minutes }} min</span></li>{% endfor %}</ul></div><div class="cart-item-end"><strong>₹{{ cart_combo.combo_price }}</strong><form method="post" action="{% url 'booking-cart-remove-combo' %}">{% csrf_token %}<button class="text-button" type="submit">Remove</button></form></div></article>
+    {% else %}
+      {% for service in cart_services %}<article class="cart-item"><div><p class="eyebrow">{{ service.get_category_display }} · {{ service.duration_minutes }} MIN</p><h2>{{ service.name }}</h2><p>{{ service.description|default:"A considered service, tailored to you." }}</p></div><div class="cart-item-end"><strong>₹{{ service.price }}</strong><form method="post" action="{% url 'booking-cart-remove-service' service.pk %}">{% csrf_token %}<button class="text-button" type="submit">Remove</button></form></div></article>{% endfor %}
+      {% if cart_services %}<a class="underlink" href="{% url 'services' %}">Add another service <span aria-hidden="true">+</span></a>{% endif %}
+    {% endif %}
+  </div>
+  {% if not cart_error %}<aside class="cart-summary"><p class="eyebrow">YOUR VISIT</p><div class="summary-row"><span>Current selection</span><strong>₹{{ cart_total }}</strong></div><p class="summary-note">Your appointment total is confirmed when you choose a current offer and appointment time.</p><a class="button button-dark button-wide" href="{% url 'booking-preferences' %}">Choose a time <span aria-hidden="true">↗</span></a><p class="tiny-note">You'll be asked to sign in before confirming your booking.</p></aside>{% endif %}
+</section>
+{% endblock %}

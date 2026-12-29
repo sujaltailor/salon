@@ -1,0 +1,78 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if dashboard_role == 'STAFF' %}Staff Dashboard{% else %}Owner Dashboard{% endif %}{% endblock %}
+{% block nav_dashboard %}is-active{% endblock %}
+{% block page_title %}{% if management_title %}{{ management_title }}{% elif dashboard_role == 'STAFF' %}Staff Dashboard{% else %}Owner Dashboard{% endif %}{% endblock %}
+{% block content %}
+<section class="dashboard-stats" aria-label="Statistics">
+  {% for stat in stats %}
+    <article class="dashboard-stat"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></article>
+  {% endfor %}
+</section>
+
+<section class="dashboard-panel">
+  <nav class="dashboard-tabs" aria-label="Appointment status">
+    {% for label, value in status_tabs %}
+      <a href="?status={{ value }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.custom_date %}&custom_date={{ request.GET.custom_date }}{% endif %}{% if request.GET.service %}&service={{ request.GET.service }}{% endif %}{% if request.GET.staff %}&staff={{ request.GET.staff }}{% endif %}" class="{% if current_status == value %}is-active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form method="get" class="dashboard-filters">
+    <input type="search" name="search" value="{{ request.GET.search }}" placeholder="Booking ID or customer name" aria-label="Search appointments">
+    {% if dashboard_role == 'OWNER' %}
+      <input type="search" name="phone" value="{{ request.GET.phone }}" placeholder="Customer phone" aria-label="Customer phone">
+      <select name="service" aria-label="Filter by service"><option value="">All services</option>{% for service in services %}<option value="{{ service.pk }}" {% if request.GET.service == service.pk|stringformat:'s' %}selected{% endif %}>{{ service.name }}</option>{% endfor %}</select>
+      <select name="staff" aria-label="Filter by specialist"><option value="">All specialists</option>{% for profile in staff_profiles %}<option value="{{ profile.pk }}" {% if request.GET.staff == profile.pk|stringformat:'s' %}selected{% endif %}>{{ profile }}</option>{% endfor %}</select>
+    {% endif %}
+    <select name="date" aria-label="Date filter">
+      <option value="">Any date</option>
+      <option value="today" {% if request.GET.date == 'today' %}selected{% endif %}>Today</option>
+      <option value="tomorrow" {% if request.GET.date == 'tomorrow' %}selected{% endif %}>Tomorrow</option>
+      <option value="week" {% if request.GET.date == 'week' %}selected{% endif %}>This week</option>
+    </select>
+    <input type="date" name="custom_date" value="{{ request.GET.custom_date }}" aria-label="Custom date">
+    <button type="submit">Apply</button>
+  </form>
+  <div class="dashboard-table-wrap">
+    <table class="dashboard-table">
+      <thead><tr><th>Booking ID</th><th>Customer Name</th><th>Services</th><th>Appointment Date &amp; Time</th><th>Assigned Specialist</th><th>Amount</th><th>Payment Status</th><th>Appointment Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for appointment in appointments %}
+        <tr>
+          <td data-label="Booking ID"><code>{{ appointment.booking_id|stringformat:'s'|slice:'-8:'|upper }}</code></td>
+          <td data-label="Customer Name">{{ appointment.customer.get_full_name|default:appointment.customer.username }}</td>
+          <td data-label="Services">{% for item in appointment.appointment_services.all %}{{ item.service_name_snapshot }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td data-label="Appointment Date & Time">{{ appointment.appointment_date }}<br>{{ appointment.appointment_services.all.0.scheduled_start|time:"g:i A" }}</td>
+          <td data-label="Assigned Specialist">{% for item in appointment.appointment_services.all %}{{ item.assigned_staff|default:'Unassigned' }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td data-label="Amount">₹{{ appointment.total_amount }}</td>
+          <td data-label="Payment Status">{% with payment=appointment.payments.first %}<span class="status-pill {% if payment.status == 'PAID' %}paid{% else %}unpaid{% endif %}">{{ payment.status|default:'UNPAID' }}</span>{% endwith %}</td>
+          <td data-label="Appointment Status"><span class="status-pill status-{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span></td>
+          <td data-label="Action">
+            {% if appointment.status == 'PENDING' %}
+              <form method="post" action="{% if dashboard_role == 'STAFF' %}{% url 'appointment-action' appointment.pk %}{% else %}{% url 'owner-appointment-action' appointment.pk %}{% endif %}" class="dashboard-action">{% csrf_token %}<input type="hidden" name="status" value="CONFIRMED"><button type="submit">Accept</button></form>
+              <form method="post" action="{% if dashboard_role == 'STAFF' %}{% url 'appointment-action' appointment.pk %}{% else %}{% url 'owner-appointment-action' appointment.pk %}{% endif %}" class="dashboard-action">{% csrf_token %}<input type="hidden" name="status" value="REJECTED"><input type="text" name="reason" placeholder="Reject reason" required><button type="submit">Reject</button></form>
+            {% elif appointment.status == 'CONFIRMED' %}
+              <form method="post" action="{% if dashboard_role == 'STAFF' %}{% url 'appointment-action' appointment.pk %}{% else %}{% url 'owner-appointment-action' appointment.pk %}{% endif %}" class="dashboard-action">{% csrf_token %}<input type="hidden" name="status" value="IN_PROGRESS"><button type="submit">Start</button></form>
+            {% elif appointment.status == 'IN_PROGRESS' %}
+              <form method="post" action="{% if dashboard_role == 'STAFF' %}{% url 'appointment-action' appointment.pk %}{% else %}{% url 'owner-appointment-action' appointment.pk %}{% endif %}" class="dashboard-action">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit">Complete</button></form>
+            {% else %}
+              <a class="dashboard-view" href="{% if dashboard_role == 'STAFF' %}{% url 'appointment-detail' appointment.pk %}{% else %}{% url 'owner-appointment-detail' appointment.pk %}{% endif %}">View Details</a>
+            {% endif %}
+            {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' or appointment.status == 'IN_PROGRESS' %}
+              <a class="dashboard-view" href="{% if dashboard_role == 'STAFF' %}{% url 'appointment-detail' appointment.pk %}{% else %}{% url 'owner-appointment-detail' appointment.pk %}{% endif %}">View Details</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="dashboard-empty">No appointments match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if appointments.paginator.num_pages > 1 %}
+    <nav class="dashboard-pagination" aria-label="Pagination">
+      {% if appointments.has_previous %}<a href="?page={{ appointments.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Previous</a>{% endif %}
+      <span>Page {{ appointments.number }} of {{ appointments.paginator.num_pages }}</span>
+      {% if appointments.has_next %}<a href="?page={{ appointments.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

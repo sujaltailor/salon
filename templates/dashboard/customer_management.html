@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Customer Management{% endblock %}
+{% block nav_customers %}is-active{% endblock %}
+{% block page_title %}Customer Management{% endblock %}
+{% block content %}
+<section class="dashboard-stats">{% for stat in stats %}<article class="dashboard-stat"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></article>{% endfor %}</section>
+<section class="dashboard-panel"><form method="get" class="dashboard-filters"><input type="search" name="search" value="{{ request.GET.search }}" placeholder="Customer name"><input type="search" name="phone" value="{{ request.GET.phone }}" placeholder="Phone number"><select name="status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="submit">Apply</button></form>
+<div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Customer</th><th>Phone Number</th><th>Total Bookings</th><th>Total Spent</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for customer in records %}<tr><td data-label="Customer">{{ customer.get_full_name|default:customer.username }}</td><td data-label="Phone Number">{{ customer.mobile_number|default:'—' }}</td><td data-label="Total Bookings">{{ customer.booking_count|default:0 }}</td><td data-label="Total Spent">₹{{ customer.total_spent|default:'0.00' }}</td><td data-label="Status"><span class="status-pill {% if customer.is_active %}paid{% else %}unpaid{% endif %}">{% if customer.is_active %}Active{% else %}Inactive{% endif %}</span></td><td data-label="Action"><a class="dashboard-view" href="{% url 'customer-detail' customer.pk %}">View Details</a></td></tr>{% empty %}<tr><td colspan="6" class="dashboard-empty">No customers found.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

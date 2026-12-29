@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Services Management{% endblock %}
+{% block nav_services %}is-active{% endblock %}
+{% block page_title %}Services Management{% endblock %}
+{% block content %}
+<div class="dashboard-page-actions"><a class="dashboard-primary" href="{% url 'service-add' %}">Add Service</a></div>
+<section class="dashboard-stats">{% for stat in stats %}<article class="dashboard-stat"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></article>{% endfor %}</section>
+<section class="dashboard-panel">
+<form method="get" class="dashboard-filters"><input type="search" name="search" value="{{ request.GET.search }}" placeholder="Search service name"><select name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if request.GET.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><select name="status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="submit">Apply</button></form>
+<div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Image</th><th>Service Name</th><th>Category</th><th>Duration</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for service in records %}<tr><td data-label="Image">{% if service.image %}<img class="dashboard-avatar" src="{{ service.image.url }}" alt="{{ service.name }}">{% else %}<span class="dashboard-avatar-fallback">S</span>{% endif %}</td><td data-label="Service Name">{{ service.name }}</td><td data-label="Category">{{ service.get_category_display }}</td><td data-label="Duration">{{ service.duration_minutes }} min</td><td data-label="Price">₹{{ service.price }}</td><td data-label="Status"><span class="status-pill {% if service.is_active %}paid{% else %}unpaid{% endif %}">{% if service.is_active %}Active{% else %}Inactive{% endif %}</span></td><td data-label="Actions"><a class="dashboard-view" href="{% url 'service-edit' service.pk %}">View / Edit</a><form method="post" action="{% url 'service-toggle' service.pk %}">{% csrf_token %}<button type="submit">{% if service.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>{% empty %}<tr><td colspan="7" class="dashboard-empty">No services found.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

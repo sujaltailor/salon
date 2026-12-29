@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Verify your email{% endblock %}
+{% block content %}
+<section class="narrow-page section-wrap"><p class="eyebrow">ONE LAST THING</p><h1>Verify your <em>email.</em></h1><p>Follow the secure link sent to your inbox. If you opened that link already, submit the token here to finish verification.</p><form class="form-panel" method="post">{% csrf_token %}<div class="form-field"><label for="id_token">Verification token</label><input id="id_token" name="token" type="text" value="{{ token }}" required></div><button class="button button-dark" type="submit">Verify email <span aria-hidden="true">↗</span></button></form><p class="form-footnote">Need another link? <a href="{% url 'web-email-verification-resend' %}">Request a new one</a></p></section>
+{% endblock %}

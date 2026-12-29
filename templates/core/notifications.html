@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Your notifications{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap"><div class="section-kicker"><span>05</span><span>IN THE LOOP</span></div><p class="eyebrow">YOUR UPDATES</p><h1>A little <em>heads-up.</em></h1><p class="page-intro">Appointment and payment updates from THE SALON.</p></section>
+<section class="notification-list section-wrap">
+  {% for notification in notifications %}<article class="notification-card {% if not notification.is_read %}is-unread{% endif %}"><div class="notification-icon" aria-hidden="true">{% if notification.notification_type == "PAYMENT" %}₹{% elif notification.notification_type == "APPOINTMENT" %}✳{% else %}·{% endif %}</div><div class="notification-copy"><p class="eyebrow">{{ notification.get_notification_type_display }} · {{ notification.created_at|date:"j F Y, g:i A" }}</p><h2>{{ notification.title }}</h2><p>{{ notification.message }}</p>{% if notification.appointment %}<a class="underlink" href="{% url 'appointment-list-own-page' %}">View appointment <span aria-hidden="true">↗</span></a>{% endif %}</div>{% if not notification.is_read %}<form method="post" action="{% url 'customer-notification-read' notification.pk %}">{% csrf_token %}<button class="text-button" type="submit">Mark as read</button></form>{% else %}<span class="read-label">READ</span>{% endif %}</article>{% empty %}<div class="empty-state"><p class="eyebrow">ALL QUIET</p><h2>No notifications just yet.</h2><p>When something changes with your visit, you'll find it here.</p></div>{% endfor %}
+</section>
+{% endblock %}

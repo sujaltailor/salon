@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2ec">
+  <title>{% block title %}{{ salon_brand }}{% endblock %} | THE SALON</title>
+  <meta name="description" content="{% block description %}Thoughtful beauty, considered rituals, and appointments made simple.{% endblock %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/salon-mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="topline"><span>BEAUTY, WITH INTENTION</span><span>EST. FOR YOUR EVERYDAY RITUAL</span></div>
+    <nav class="navigation" aria-label="Main navigation">
+      <a class="wordmark" href="{% url 'home' %}" aria-label="THE SALON home"><span>THE</span><strong>SALON</strong></a>
+      <div class="nav-links">
+        <a href="{% url 'home' %}#about">Our approach</a>
+        <a href="{% url 'services' %}">Services</a>
+        <a href="{% url 'home' %}#contact">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a class="cart-link" href="{% url 'booking-cart' %}">Your selection <span class="cart-count">{{ booking_cart_count }}</span></a>
+        {% if customer_navigation %}
+          <a href="{% url 'account-home' %}">My account</a>
+          <a href="{% url 'customer-notifications' %}">Updates{% if unread_notification_count %} <span class="cart-count">{{ unread_notification_count }}</span>{% endif %}</a>
+          <form method="post" action="{% url 'account-sign-out' %}" class="inline-form">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
+        {% elif request.user.is_authenticated and request.user.role == 'STAFF' %}
+          <a href="{% url 'staff-dashboard' %}">Staff dashboard</a>
+          <form method="post" action="{% url 'account-sign-out' %}" class="inline-form">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
+        {% elif request.user.is_authenticated and request.user.role == 'OWNER' %}
+          <a href="{% url 'owner-dashboard' %}">Owner dashboard</a>
+          <form method="post" action="{% url 'account-sign-out' %}" class="inline-form">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
+        {% else %}
+          <a href="{% url 'account-sign-in' %}">Sign in</a>
+          <a class="nav-book" href="{% url 'services' %}">Book a visit</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  {% if messages %}
+    <section class="message-stack" aria-live="polite">
+      {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+    </section>
+  {% endif %}
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div><a class="wordmark footer-mark" href="{% url 'home' %}"><span>THE</span><strong>SALON</strong></a><p class="footer-note">A little time for yourself.<br>A feeling that stays with you.</p></div>
+      <div><p class="eyebrow">FIND US</p><p>{% if salon_settings.address %}{{ salon_settings.address|linebreaksbr }}{% else %}Visit us for considered care and a moment to reset.{% endif %}</p>{% if salon_map_url %}<a class="underlink" href="{{ salon_map_url }}" target="_blank" rel="noopener noreferrer">Get directions</a>{% endif %}</div>
+      <div><p class="eyebrow">SAY HELLO</p>{% if salon_settings.contact_phone %}<p><a href="tel:{{ salon_settings.contact_phone }}">{{ salon_settings.contact_phone }}</a></p>{% endif %}{% if salon_settings.contact_email %}<p><a href="mailto:{{ salon_settings.contact_email }}">{{ salon_settings.contact_email }}</a></p>{% endif %}{% for link in salon_social_links %}<p><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></p>{% endfor %}{% if salon_settings.business_hours %}<p class="eyebrow footer-hours-title">HOURS</p>{% for day,hours in salon_settings.business_hours.items %}<p class="business-hour"><span>{{ day }}</span>{% if hours.items %}{% for label,value in hours.items %}{{ label|title }} {{ value }}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}{{ hours }}{% endif %}</p>{% endfor %}{% endif %}</div>
+      <div><p class="eyebrow">EXPLORE</p><p><a href="{% url 'services' %}">Services &amp; packages</a></p><p><a href="{% url 'home' %}#contact">Contact us</a></p>{% if request.user.is_authenticated and request.user.role == 'STAFF' %}<p><a href="{% url 'staff-dashboard' %}">Staff dashboard</a></p>{% elif request.user.is_authenticated and request.user.role == 'OWNER' %}<p><a href="{% url 'owner-dashboard' %}">Owner dashboard</a></p>{% else %}<p><a href="{% url 'appointment-list-own-page' %}">My appointments</a></p>{% endif %}</div>
+    </div>
+    <div class="footer-bottom"><span>© {% now "Y" %} THE SALON</span><span>Take your time. You deserve it.</span></div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
