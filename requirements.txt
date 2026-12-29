@@ -1,2 +1,4 @@
 Django>=6.1,<6.2
 Pillow>=11.3,<13
+dj-database-url>=2.3,<4
+psycopg[binary]>=3.2,<4
