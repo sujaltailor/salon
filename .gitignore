@@ -6,6 +6,7 @@ __pycache__/
 
 # Django and local environment
 .env
+token.txt
 *.sqlite3
 *.sqlite3-journal
 staticfiles/
